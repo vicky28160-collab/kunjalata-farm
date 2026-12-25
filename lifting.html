@@ -65,7 +65,7 @@ td input{width:64px;border:1.5px solid #fbc02d;border-radius:4px;text-align:cent
 
 <div class="pBg" id="pBg" onclick="$('pBg').style.display='none'"><div class="pop" onclick="event.stopPropagation()"><div style="font-size:30px">⚠️</div><h3>Incorrect Details!</h3><p id="pD2"></p><button class="pb" onclick="$('pBg').style.display='none'">OK, FIX IT</button></div></div>
 <script>
-const DB_BASE="https://firebasedatabase.app";
+const DB_BASE="https://" + "kunjalata-farm-default-rtdb.asia-southeast1.firebasedatabase.app";
 const isV=new URLSearchParams(location.search).get("view")==="1";
 const $=id=>document.getElementById(id);
 let st=JSON.parse(localStorage.getItem("ks_lift_v3"))||{lk:true,rows:Array.from({length:50},()=>({b:"",w:""}))};
