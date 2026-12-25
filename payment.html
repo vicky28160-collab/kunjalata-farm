@@ -98,7 +98,7 @@ input[type=number]{-moz-appearance:textfield}
 
 <div class="pBg" id="pBg" onclick="$('pBg').style.display='none'"><div class="pop" onclick="event.stopPropagation()"><div style="font-size:30px">⚠️</div><h3>Incorrect Details!</h3><p id="pD2"></p><button class="pb" onclick="$('pBg').style.display='none'">OK, FIX IT</button></div></div>
 <script>
-const DB_BASE="https://firebasedatabase.app";
+const DB_BASE="https://" + "kunjalata-farm-default-rtdb.asia-southeast1.firebasedatabase.app";
 const isV=new URLSearchParams(location.search).get("view")==="1";
 const $=id=>document.getElementById(id);
 let d=JSON.parse(localStorage.getItem("ks_p3v2"))||{lk:true,l:Array.from({length:10},()=>({b:"",w:""})),tb:"",mt:"",bg:"",md:"",bn:"",rc:"35.70",rf:"40.77",sc:"84.00",sr:"10.00",mr:"5.00"};
