@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3. Final Payment - Kunjalata Sahu</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;padding:8px;background:#e8f5e9}
+.top{background:linear-gradient(135deg,#062115,#1b5e20);border:2px solid #ffd740;border-radius:10px;padding:9px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;color:#fff}
+.title{font-size:14px;font-weight:900;color:#ffe57f}
+.vbadge{background:#ff5252;color:#fff;font-size:11px;font-weight:900;padding:3px 8px;border-radius:10px;display:none}
+.btn{border:none;padding:6px 10px;border-radius:5px;font-weight:bold;font-size:12px;color:#fff;cursor:pointer}
+.card{background:#fff;border:2px solid #1b5e20;border-radius:8px;padding:10px;margin-bottom:8px}
+.ct{font-size:13px;font-weight:bold;color:#1b5e20;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.tw{max-height:190px;overflow-y:auto;border:1.5px solid #2e7d32;border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:center}
+th{background:#1b5e20;color:#fff;border:1px solid #4caf50;padding:6px 4px;position:sticky;top:0}
+th.ed{background:#e65100}
+td{border:1px solid #a5d6a7;padding:3px;height:32px}
+td.no{background:#c8e6c9;font-weight:bold;color:#1b5e20;width:40px}
+td.in{background:#fff9c4}
+td.rs{color:#0d47a1;font-weight:bold;background:#f1f8e9}
+tfoot td{background:#1b5e20;color:#fff;font-weight:bold;padding:6px 4px;position:sticky;bottom:0}
+td input{width:76px;border:1.5px solid #fbc02d;border-radius:4px;text-align:center;font-weight:bold;padding:4px;font-size:14px}
+td input:disabled{background:#cfd8dc;color:#37474f;border-color:#90a4ae}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fld label{display:block;font-size:11px;font-weight:bold;color:#1b5e20;margin-bottom:2px}
+.fld input{width:100%;padding:7px;border:1.5px solid #fbc02d;border-radius:5px;font-size:14px;font-weight:bold;background:#fff9c4}
+.fld input:disabled{background:#e0e0e0;color:#333;border-color:#bbb}
+.fix input{background:#e8f5e9;border-color:#81c784;color:#1b5e20}
+.tag{font-size:11px;color:#0d47a1;font-weight:bold;margin-top:2px}
+.bstat{margin:8px 0;padding:7px;border-radius:6px;text-align:center;font-size:13px;font-weight:bold;background:#e8f5e9;color:#1b5e20;border:1px solid #81c784}
+.bstat.miss{background:#ffebee;color:#c62828;border-color:#ef9a9a}
+.bstat.exc{background:#e3f2fd;color:#0d47a1;border-color:#90caf9}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.ib{background:#f1f8e9;border:1px solid #81c784;border-radius:6px;padding:6px 4px;text-align:center}
+.ib b{display:block;font-size:14px;color:#0d47a1}
+.ib span{font-size:10px;color:#444;font-weight:bold}
+.fbox{margin-top:10px;padding:14px 10px;border-radius:10px;text-align:center;background:linear-gradient(135deg,#062115,#1b5e20);border:2px solid #ffd740;color:#fff}
+.fbox small{display:block;font-size:11px;color:#c8e6c9;font-weight:bold}
+.fbox b{display:block;font-size:28px;margin-top:3px;color:#ffe57f}
+.pBg{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:20px;z-index:999}
+.pop{background:#2b0909;color:#fff;border:2px solid #ff5252;border-radius:16px;padding:18px;max-width:290px;width:100%;text-align:center}
+.pop h3{margin:6px 0;font-size:17px;color:#ff8a80}
+.pop p{margin:0 0 14px;font-size:13px;color:#ffcdd2}
+.pb{background:#ff5252;color:#fff;border:none;padding:8px 22px;border-radius:18px;font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="btn" style="background:#ffab00;color:#062115" onclick="location.href='index.html'+(isV?'?view=1':'')">⬅ Home</button>
+  <div class="title">FINAL PAYMENT <span class="vbadge" id="vB">👁️ VIEW ONLY</span></div>
+  <div style="display:flex;gap:6px">
+    <button class="btn adm" style="background:#0288d1" onclick="syncAll(true)">Sync</button>
+    <button class="btn adm" id="rBtn" style="background:#37474f" onclick="tLck()">Unlock</button>
+    <button class="btn adm" style="background:#c62828" onclick="clr()">Clear</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="ct"><span>1. Lifting / Sale Entries</span><button class="btn adm" style="background:#ef6c00" onclick="addR()">+ Box</button></div>
+  <div class="tw"><table>
+    <thead><tr><th>No.</th><th class="ed">Birds</th><th class="ed">Wt (Kg)</th><th>Avg (Kg)</th></tr></thead>
+    <tbody id="ltb"></tbody>
+    <tfoot><tr><td>ALL</td><td id="sB">0</td><td id="sW">0.00</td><td id="sA">0.00 kg</td></tr></tfoot>
+  </table></div>
+</div>
+
+<div class="card">
+  <div class="ct"><span>2. Batch Details & Fixed Rates</span></div>
+  <div class="grid">
+    <div class="fld"><label>Total Chicks Placed</label><input type="number" id="tb" placeholder="5504" onchange="valIn('tb',this)"><div class="tag" id="cTag">Cost: Rs 0</div></div>
+    <div class="fld"><label>Mortality Birds</label><input type="number" id="mt" placeholder="0" onchange="valIn('mt',this)"><div class="tag" id="mTag">Mort: 0%</div></div>
+  </div>
+  <div class="bstat" id="bStat">Birds Check: Enter Chicks & Lifting</div>
+
+  <div class="grid">
+    <div class="fld"><label>Feed Bags (1=60kg)</label><input type="number" step="any" id="bg" placeholder="469" onchange="valIn('bg',this)"><div class="tag" id="fTag">0 kg | Rs 0</div></div>
+    <div class="fld"><label>Medicine (Optional)</label><input type="number" step="any" id="md" placeholder="0" onchange="valIn('md',this)"></div>
+    <div class="fld" style="grid-column:span 2"><label>Bonus (+) / Dedn (-) (Optional)</label><input type="number" step="any" id="bn" placeholder="0" oninput="calc()"></div>
+    <div class="fld fix"><label>Chicks Rate (Rs)</label><input type="number" step="any" id="rc" value="35.70" oninput="calc()"></div>
+    <div class="fld fix"><label>Feed Rate (Rs/Kg)</label><input type="number" step="any" id="rf" value="40.77" oninput="calc()"></div>
+    <div class="fld fix"><label>Std Cost (Rs/Kg)</label><input type="number" step="any" id="sc" value="84.00" oninput="calc()"></div>
+    <div class="fld fix"><label>Std Rearing (Rs/Kg)</label><input type="number" step="any" id="sr" value="10.00" oninput="calc()"></div>
+    <div class="fld fix" style="grid-column:span 2"><label>Min Guaranteed Rate (Rs/Kg)</label><input type="number" step="any" id="mr" value="5.00" oninput="calc()"></div>
+  </div>
+
+  <div class="strip">
+    <div class="ib"><b id="ac">Rs 0.00</b><span>Act Cost/Kg</span></div>
+    <div class="ib"><b id="fr">Rs 0.00</b><span>Final Rate/Kg</span></div>
+    <div class="ib"><b id="td">Rs 0</b><span>1% TDS</span></div>
+  </div>
+  <div class="fbox"><small>NET PAYMENT IN HAND (AFTER 1% TDS)</small><b id="np">Rs 0</b></div>
+</div>
+
+<div class="pBg" id="pBg" onclick="$('pBg').style.display='none'"><div class="pop" onclick="event.stopPropagation()"><div style="font-size:30px">⚠️</div><h3>Incorrect Details!</h3><p id="pD2"></p><button class="pb" onclick="$('pBg').style.display='none'">OK, FIX IT</button></div></div>
+<script>
+const DB_BASE="https://firebasedatabase.app";
+const isV=new URLSearchParams(location.search).get("view")==="1";
+const $=id=>document.getElementById(id);
+let d=JSON.parse(localStorage.getItem("ks_p3v2"))||{lk:true,l:Array.from({length:10},()=>({b:"",w:""})),tb:"",mt:"",bg:"",md:"",bn:"",rc:"35.70",rf:"40.77",sc:"84.00",sr:"10.00",mr:"5.00"};
+
+if(isV){$("vB").style.display="inline-block";document.querySelectorAll(".adm").forEach(b=>b.style.display="none");}
+
+function sv(){
+  localStorage.setItem("ks_p3v2",JSON.stringify(d));
+  if(!isV)fetch(DB_BASE+"/pay.json",{method:"PUT",body:JSON.stringify(d)}).catch(()=>{});
+}
+function pullPay(){
+  fetch(DB_BASE+"/pay.json").then(r=>r.json()).then(res=>{
+    if(res&&res.l){d=res;localStorage.setItem("ks_p3v2",JSON.stringify(d));init();}
+  }).catch(()=>{});
+}
+
+function al(m){$("pD2").textContent=m;$("pBg").style.display="flex"}
+function tLck(){if(!isV){d.lk=!d.lk;sv();aLck()}}
+function aLck(){
+  ["rc","rf","sc","sr","mr"].forEach(k=>$(k).disabled=isV||d.lk);
+  ["tb","mt","bg","md","bn"].forEach(k=>$(k).disabled=isV);
+  $("rBtn").textContent=d.lk?"Unlock":"Lock";
+}
+function addR(){if(!isV){d.l.push({b:"",w:""});sv();rnd()}}
+
+function syncAll(force){
+  if(isV)return;
+  const reg=JSON.parse(localStorage.getItem("ks_p1"));
+  if(reg){
+    if(force||d.tb==="")d.tb=reg.oc;
+    let m=0;reg.r.forEach(x=>{if(x.m!=="")m+=+x.m});
+    if(force||d.mt==="")d.mt=m;
+  }
+  const lft=JSON.parse(localStorage.getItem("ks_lift_v3"));
+  if(lft&&lft.rows){
+    const filled=lft.rows.filter(r=>r.b!==""||r.w!=="");
+    if(filled.length>0&&(force||d.l.every(x=>x.b===""&&x.w===""))){
+      d.l=filled.map(r=>({b:r.b,w:r.w}));
+      while(d.l.length<10)d.l.push({b:"",w:""});
+    }
+  }
+  sv();init();
+}
+
+function up(i,k,v,el){
+  if(isV)return;
+  if(v===""){d.l[i][k]="";sv();calc();return}
+  const n=+v;
+  if(isNaN(n)||n<=0){al("0 ya negative (-) value galat hai.");el.value=d.l[i][k];return}
+  if(k==="b"&&!Number.isInteger(n)){al("Birds point mein nahi ho sakte.");el.value=d.l[i][k];return}
+  const b=k==="b"?n:(+d.l[i].b||0),w=k==="w"?n:(+d.l[i].w||0);
+  if(b>0&&w>0&&((w/b)<0.3||(w/b)>8)){al("1 murge ka avg weight 0.30 kg se 8.00 kg ke beech hona chahiye!");el.value=d.l[i][k];return}
+  if(k==="b"&&(+d.tb>0)){
+    const maxLive=Math.max(0,(+d.tb)-(+d.mt||0));
+    let other=0;d.l.forEach((x,idx)=>{if(idx!==i&&x.b!=="")other+=+x.b});
+    if((other+n)>maxLive){al(`Live birds sirf ${maxLive} hain! Usse zyada lifting nahi ho sakti.`);el.value=d.l[i][k];return}
+  }
+  d.l[i][k]=n;sv();calc();
+}
+
+function valIn(k,el){
+  if(isV)return;
+  const v=el.value;if(v===""){d[k]="";sv();calc();return}
+  const n=+v;
+  if(isNaN(n)||n<0){al("Negative (-) value galat hai.");el.value=d[k];return}
+  if((k==="tb"||k==="mt")&&!Number.isInteger(n)){al("Birds point mein nahi ho sakte.");el.value=d[k];return}
+  if(k==="mt"&&(+d.tb>0)&&n>(+d.tb)){al("Mortality Total Chicks se zyada nahi ho sakti!");el.value=d[k];return}
+  const reg=JSON.parse(localStorage.getItem("ks_p1"));
+  if(k==="tb"&&reg&&(+reg.oc>0)&&n!==(+reg.oc)){al(`Register mein ${reg.oc} chicks likhe hain! Dono match hone chahiye.`);}
+  d[k]=v;sv();calc();
+}
+
+function rnd(){
+  const t=$("ltb");t.innerHTML="";
+  d.l.forEach((x,i)=>{
+    const r=t.insertRow(),c0=r.insertCell();c0.className="no";c0.textContent=i+1;
+    ["b","w"].forEach(k=>{const c=r.insertCell();c.className="in";const p=document.createElement("input");p.type="number";p.step="any";p.value=x[k];p.disabled=isV;p.onchange=()=>up(i,k,p.value,p);c.appendChild(p)});
+    const c3=r.insertCell();c3.className="rs";c3.id="a_"+i;
+  });calc();
+}
+
+function init(){["tb","mt","bg","md","bn","rc","rf","sc","sr","mr"].forEach(k=>$(k).value=d[k]);aLck();rnd()}
+
+function calc(){
+  if(!isV){["bn","rc","rf","sc","sr","mr"].forEach(k=>d[k]=$(k).value);sv();}
+  let sb=0,sw=0;
+  d.l.forEach((x,i)=>{const b=+x.b||0,w=+x.w||0;sb+=b;sw+=w;$("a_"+i).textContent=(b>0&&w>0)?(w/b).toFixed(2)+" kg":""});
+  $("sB").textContent=sb;$("sW").textContent=sw.toFixed(2);$("sA").textContent=(sb>0&&sw>0)?(sw/sb).toFixed(2)+" kg":"0.00 kg";
+
+  const birds=+d.tb||0,mort=+d.mt||0;
+  $("mTag").textContent="Mort: "+(birds>0?((mort/birds)*100).toFixed(2):"0.00")+"%";
+  const bs=$("bStat");
+  if(birds>0){
+    const exp=birds-mort,diff=sb-exp;
+    if(diff===0){bs.className="bstat";bs.textContent="Birds Match: 0 Missing / 0 Excess"}
+    else if(diff<0){bs.className="bstat miss";bs.textContent="Missing Birds: "+Math.abs(diff)+" (Expected "+exp+", Lifted "+sb+")"}
+    else{bs.className="bstat exc";bs.textContent="Excess Birds: +"+diff+" (Expected "+exp+", Lifted "+sb+")"}
+  }else{bs.className="bstat";bs.textContent="Birds Check: Enter Total Chicks"}
+
+  const cc=birds*(+d.rc||35.7),fk=(+d.bg||0)*60,fc=fk*(+d.rf||40.77);
+  $("cTag").textContent="Cost: Rs "+Math.round(cc).toLocaleString("en-IN");
+  $("fTag").textContent=fk+" kg | Rs "+Math.round(fc).toLocaleString("en-IN");
+  if(sw<=0){$("ac").textContent="Rs 0.00";$("fr").textContent="Rs 0.00";$("td").textContent="Rs 0";$("np").textContent="Rs 0";return}
+
+  const ac=(cc+fc+(+d.md||0))/sw,inc=Math.round(((+d.sc||84)-ac)/2*100)/100;
+  const minR=+d.mr||0,fr=Math.max(minR,(+d.sr||10)+inc);
+  const pay=(sw*fr)+(+d.bn||0),tds=Math.round(pay*.01),net=Math.round(pay-tds);
+  $("ac").textContent="Rs "+ac.toFixed(2);$("fr").textContent="Rs "+fr.toFixed(2);$("td").textContent="Rs "+tds;$("np").textContent="Rs "+net.toLocaleString("en-IN");
+}
+
+function clr(){if(!isV&&confirm("Clear all?")){d.l=Array.from({length:10},()=>({b:"",w:""}));d.tb=d.mt=d.bg=d.md=d.bn="";sv();init()}}
+if(isV){init();pullPay();setInterval(pullPay,5000);}else{syncAll(false);}
+</script>
+</body>
+</html>
+

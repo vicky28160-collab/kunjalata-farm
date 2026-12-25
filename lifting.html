@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2. Lifting Weight - Kunjalata Sahu</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;padding:8px;background:#e8f5e9}
+.top{background:linear-gradient(135deg,#062115,#1b5e20);border:2px solid #ffd740;border-radius:10px;padding:9px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;color:#fff}
+.title{font-size:14px;font-weight:900;color:#ffe57f}
+.vbadge{background:#ff5252;color:#fff;font-size:11px;font-weight:900;padding:3px 8px;border-radius:10px;display:none}
+.btn{border:none;padding:6px 9px;border-radius:5px;font-weight:bold;font-size:12px;color:#fff;cursor:pointer}
+.info-bar{background:#c8e6c9;border:1.5px solid #2e7d32;color:#062115;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:bold;margin-bottom:8px;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.sb{background:#fff;border:2px solid #1b5e20;border-radius:8px;padding:9px 4px;text-align:center}
+.sb b{display:block;font-size:17px;color:#0d47a1;margin-bottom:2px}
+.sb span{font-size:10px;font-weight:bold;color:#1b5e20}
+.wrap{width:100%;overflow-x:auto;max-height:66vh;background:#fff;border:2px solid #1b5e20;border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:center}
+th{background:#1b5e20;color:#fff;border:1px solid #4caf50;padding:8px 3px;position:sticky;top:0;z-index:10}
+th.ed{background:#e65100}
+td{border:1px solid #a5d6a7;padding:4px 2px;height:34px}
+td.no{background:#c8e6c9;font-weight:bold;color:#1b5e20;width:44px}
+td.in{background:#fff9c4}
+td.rs{color:#0d47a1;font-weight:bold;background:#f1f8e9}
+tr.locked td.in{background:#eceff1}
+tr.locked input{background:#cfd8dc;border-color:#90a4ae;color:#37474f}
+tfoot td{background:#1b5e20;color:#fff;font-weight:bold;padding:8px 3px;position:sticky;bottom:0}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+td input{width:64px;border:1.5px solid #fbc02d;border-radius:4px;text-align:center;font-weight:bold;padding:5px 2px;font-size:14px}
+.pBg{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:20px;z-index:999}
+.pop{background:#2b0909;color:#fff;border:2px solid #ff5252;border-radius:16px;padding:18px;max-width:290px;width:100%;text-align:center}
+.pop h3{margin:6px 0;font-size:17px;color:#ff8a80}
+.pop p{margin:0 0 14px;font-size:13px;color:#ffcdd2}
+.pb{background:#ff5252;color:#fff;border:none;padding:8px 22px;border-radius:18px;font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="btn" style="background:#ffab00;color:#062115" onclick="location.href='index.html'+(isV?'?view=1':'')">⬅ Home</button>
+  <div class="title">LIFTING WEIGHT <span class="vbadge" id="vB">👁️ VIEW ONLY</span></div>
+  <div style="display:flex;gap:5px">
+    <button class="btn adm" id="lckBtn" style="background:#455a64" onclick="tLck()">Locked</button>
+    <button class="btn adm" style="background:#ef6c00" onclick="addRow()">+ Add</button>
+    <button class="btn" style="background:#2e7d32" onclick="liftCSV()">Excel</button>
+    <button class="btn adm" style="background:#c62828" onclick="clearLift()">Clear</button>
+  </div>
+</div>
+
+<div class="info-bar" id="regInfo">Register Live Birds: Checking...</div>
+
+<div class="stats">
+  <div class="sb"><b id="totB">0</b><span>TOTAL BIRDS</span></div>
+  <div class="sb"><b id="totW">0.00 kg</b><span>TOTAL WEIGHT</span></div>
+  <div class="sb"><b id="avgW">0.00 kg</b><span>AVG WEIGHT</span></div>
+</div>
+
+<div class="wrap"><table>
+  <thead><tr><th>No.</th><th class="ed">Birds</th><th class="ed">Weight</th><th>Avg</th><th>All Birds</th><th>All Wt</th></tr></thead>
+  <tbody id="ltb"></tbody>
+  <tfoot><tr><td>TOTAL</td><td id="ftB">0</td><td id="ftW">0.00</td><td id="ftA">0.00 kg</td><td colspan="2">Summary</td></tr></tfoot>
+</table></div>
+
+<div class="pBg" id="pBg" onclick="$('pBg').style.display='none'"><div class="pop" onclick="event.stopPropagation()"><div style="font-size:30px">⚠️</div><h3>Incorrect Details!</h3><p id="pD2"></p><button class="pb" onclick="$('pBg').style.display='none'">OK, FIX IT</button></div></div>
+<script>
+const DB_BASE="https://firebasedatabase.app";
+const isV=new URLSearchParams(location.search).get("view")==="1";
+const $=id=>document.getElementById(id);
+let st=JSON.parse(localStorage.getItem("ks_lift_v3"))||{lk:true,rows:Array.from({length:50},()=>({b:"",w:""}))};
+
+if(isV){$("vB").style.display="inline-block";document.querySelectorAll(".adm").forEach(b=>b.style.display="none");}
+
+function svL(){
+  localStorage.setItem("ks_lift_v3",JSON.stringify(st));
+  if(!isV)fetch(DB_BASE+"/lift.json",{method:"PUT",body:JSON.stringify(st)}).catch(()=>{});
+}
+function pullLift(){
+  fetch(DB_BASE+"/lift.json").then(r=>r.json()).then(d=>{
+    if(d&&d.rows){st=d;localStorage.setItem("ks_lift_v3",JSON.stringify(st));renderL();}
+  }).catch(()=>{});
+  fetch(DB_BASE+"/reg.json").then(r=>r.json()).then(d=>{
+    if(d&&d.r){localStorage.setItem("ks_p1",JSON.stringify(d));updRegBanner();}
+  }).catch(()=>{});
+}
+
+function al(d){$("pD2").textContent=d;$("pBg").style.display="flex"}
+function tLck(){if(!isV){st.lk=!st.lk;svL();applyLck()}}
+function addRow(){if(!isV){st.rows.push({b:"",w:""});svL();renderL()}}
+
+function getRegLive(){
+  const reg=JSON.parse(localStorage.getItem("ks_p1"));
+  if(!reg)return null;
+  let mort=0;reg.r.forEach(x=>{if(x.m!=="")mort+=+x.m});
+  return {oc:+reg.oc||0,mort:mort,live:Math.max(0,(+reg.oc||0)-mort)};
+}
+function updRegBanner(){
+  const info=getRegLive();
+  $("regInfo").textContent=info?`Register Linked: ${info.oc} Chicks | ${info.mort} Mort | Max ${info.live} Live Birds`:"Register Linked: Ready";
+}
+
+function upL(i,k,v,el){
+  if(isV)return;
+  if(v===""){st.rows[i][k]="";svL();calcL();applyLck();return}
+  const n=+v;
+  if(isNaN(n)||n<=0){al("0 ya negative (-) value galat hai.");el.value=st.rows[i][k];return}
+  if(k==="b"&&!Number.isInteger(n)){al("Birds point mein nahi ho sakte.");el.value=st.rows[i][k];return}
+  const b=k==="b"?n:(+st.rows[i].b||0),w=k==="w"?n:(+st.rows[i].w||0);
+  if(b>0&&w>0&&((w/b)<0.3||(w/b)>8)){al("1 murge ka avg weight 0.30 kg se 8.00 kg ke beech hona chahiye!");el.value=st.rows[i][k];return}
+
+  if(k==="b"){
+    const info=getRegLive();
+    if(info&&info.oc>0){
+      let otherSum=0;st.rows.forEach((x,idx)=>{if(idx!==i&&x.b!=="")otherSum+=+x.b});
+      if((otherSum+n)>info.live){
+        al(`Register mein sirf ${info.live} live birds hain (Chicks ${info.oc} - Mort ${info.mort})! Aap ${otherSum+n} birds lift nahi kar sakte.`);
+        el.value=st.rows[i][k];return;
+      }
+    }
+  }
+  st.rows[i][k]=n;svL();calcL();applyLck();
+}
+
+function applyLck(){
+  let last=-1;st.rows.forEach((x,i)=>{if(x.b!==""||x.w!=="")last=i});
+  $("lckBtn").textContent=st.lk?"Locked":"Open";
+  st.rows.forEach((_,i)=>{const tr=$("lr_"+i);if(!tr)return;const dis=isV||(st.lk&&i<last);tr.className=dis?"locked":"";tr.querySelectorAll("input").forEach(p=>p.disabled=dis)});
+}
+
+function renderL(){
+  updRegBanner();
+  const tb=$("ltb");tb.innerHTML="";
+  st.rows.forEach((x,i)=>{
+    const tr=tb.insertRow();tr.id="lr_"+i;
+    const c0=tr.insertCell();c0.className="no";c0.textContent=i+1;
+    ["b","w"].forEach(k=>{const td=tr.insertCell();td.className="in";const inp=document.createElement("input");inp.type="number";inp.step="any";inp.value=x[k];inp.onchange=()=>upL(i,k,inp.value,inp);td.appendChild(inp)});
+    ["ba_","rb_","rw_"].forEach(p=>{const c=tr.insertCell();c.className="rs";c.id=p+i});
+  });calcL();applyLck();
+}
+
+function calcL(){
+  let sumB=0,sumW=0;
+  st.rows.forEach((x,i)=>{
+    const hb=x.b!=="",hw=x.w!=="",b=hb?+x.b:0,w=hw?+x.w:0;sumB+=b;sumW+=w;
+    $("ba_"+i).textContent=(b>0&&w>0)?(w/b).toFixed(2)+" kg":"";
+    $("rb_"+i).textContent=(hb||hw)?sumB:"";
+    $("rw_"+i).textContent=(hb||hw)?sumW.toFixed(2):"";
+  });
+  const avg=(sumB>0&&sumW>0)?(sumW/sumB).toFixed(2):"0.00";
+  $("totB").textContent=sumB;$("totW").textContent=sumW.toFixed(2)+" kg";$("avgW").textContent=avg+" kg";
+  $("ftB").textContent=sumB;$("ftW").textContent=sumW.toFixed(2);$("ftA").textContent=avg+" kg";
+}
+
+function liftCSV(){
+  let t="No,Birds,Weight,Avg,All Birds,All Wt\n";
+  st.rows.forEach((x,i)=>{if(x.b!==""||x.w!=="")t+=[(i+1),x.b,x.w,$("ba_"+i).textContent,$("rb_"+i).textContent,$("rw_"+i).textContent].join(",")+"\n"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="Kunjalata_Sahu_Lifting.csv";a.click();
+}
+function clearLift(){if(!isV&&confirm("Clear all lifting entries?")){st.rows=Array.from({length:50},()=>({b:"",w:""}));svL();renderL()}}
+renderL();
+if(isV){pullLift();setInterval(pullLift,5000);}else{svL();}
+</script>
+</body>
+</html>

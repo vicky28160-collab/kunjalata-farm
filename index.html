@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kunjalata Sahu - Poultry Farm</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{margin:0;padding:18px;min-height:100vh;background:linear-gradient(160deg,#041c10,#0b3b24 55%,#062115);color:#fff;display:flex;flex-direction:column;justify-content:center}
+.hero{text-align:center;padding:22px 14px;margin-bottom:22px;border-radius:22px;background:rgba(255,255,255,.08);border:1.5px solid #ffd740;box-shadow:0 16px 36px rgba(0,0,0,.45);animation:pop .5s ease-out}
+.ring{width:82px;height:82px;margin:0 auto 10px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#ffe57f,#ff9100,#00e676);box-shadow:0 0 20px rgba(255,171,0,.6);cursor:pointer}
+.ring img,.ring svg{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#072617;display:block}
+.pill{display:inline-block;padding:3px 12px;border-radius:16px;font-size:10px;font-weight:900;letter-spacing:1px;color:#062115;background:linear-gradient(90deg,#ffd740,#ffab00)}
+.vtag{display:none;margin-top:6px;background:#ff5252;color:#fff;font-size:11px;font-weight:900;padding:4px 12px;border-radius:12px}
+.hero h1{margin:4px 0 2px;font-size:24px;font-weight:900;color:#ffe57f}
+.hero small{color:#a5d6a7;font-size:11px}
+.menu{display:flex;flex-direction:column;gap:14px}
+.card{display:flex;align-items:center;justify-content:space-between;padding:15px 16px;border-radius:18px;border:1.5px solid rgba(255,255,255,.35);cursor:pointer;color:#fff;text-align:left;width:100%;box-shadow:0 10px 22px rgba(0,0,0,.38);transition:.15s;animation:pop .55s ease-out}
+.card:active{transform:scale(.96)}
+.card:nth-child(1){background:linear-gradient(135deg,#00bfa5,#004d40)}
+.card:nth-child(2){background:linear-gradient(135deg,#ff9100,#bf360c)}
+.card:nth-child(3){background:linear-gradient(135deg,#2979ff,#0d47a1)}
+.ico{width:48px;height:48px;border-radius:13px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;margin-right:13px;flex-shrink:0}
+.t1{font-size:17px;font-weight:800;display:block}
+.t2{font-size:12px;opacity:.92;display:block}
+.arr{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-weight:900}
+@keyframes pop{0%{opacity:0;transform:scale(.85) translateY(15px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+</style>
+</head>
+<body>
+<input type="file" id="pIn" accept="image/*" style="display:none" onchange="uP(event)">
+
+<div class="hero">
+  <div class="ring" onclick="if(!isView)document.getElementById('pIn').click()">
+    <div id="av"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0b3b24"/><path d="M50 20C35 20 28 34 32 47 25 54 28 70 42 74h16c14-4 17-20 10-27 4-13-3-27-18-27z" fill="#ffd54f"/><path d="M44 20q6-11 12 0z" fill="#ff5252"/><polygon points="66,40 77,44 66,48" fill="#ff9100"/><circle cx="58" cy="38" r="3" fill="#062115"/></svg></div>
+  </div>
+  <span class="pill">PRO POULTRY SUITE</span>
+  <h1>KUNJALATA SAHU</h1>
+  <small id="subTxt">Tap logo above to add Farm Photo</small><br>
+  <span class="vtag" id="vBadge">👁️ VIEW ONLY MODE</span>
+</div>
+
+<div class="menu">
+  <button class="card" onclick="go('register.html')">
+    <div style="display:flex;align-items:center"><div class="ico">📋</div><div><span class="t1">1. Farm Record</span><span class="t2">Day 1–60 Mortality, Feed & FCR</span></div></div>
+    <div class="arr">➔</div>
+  </button>
+
+  <button class="card" onclick="go('lifting.html')">
+    <div style="display:flex;align-items:center"><div class="ico">⚖️</div><div><span class="t1">2. Lifting Weight</span><span class="t2">50-Box Weight & Live Avg</span></div></div>
+    <div class="arr">➔</div>
+  </button>
+
+  <button class="card" onclick="go('payment.html')">
+    <div style="display:flex;align-items:center"><div class="ico">💰</div><div><span class="t1">3. Payment Calculator</span><span class="t2">Final Bill & Bank Cash</span></div></div>
+    <div class="arr">➔</div>
+  </button>
+</div>
+
+<script>
+const DB_URL = "https://kunjalata-farm-default-rtdb.asia-southeast1.firebasedatabase.app";
+const isView = new URLSearchParams(location.search).get("view") === "1";
+if (isView) {
+  document.getElementById("vBadge").style.display = "inline-block";
+  document.getElementById("subTxt").textContent = "Live Farm Dashboard (Read Only)";
+}
+function go(pg) { location.href = pg + (isView ? "?view=1" : ""); }
+
+const sp = localStorage.getItem("ks_vip_pic");
+if (sp) document.getElementById("av").innerHTML = `<img src="${sp}">`;
+fetch(DB_URL + "/pic.json").then(r => r.json()).then(d => {
+  if (d) { localStorage.setItem("ks_vip_pic", d); document.getElementById("av").innerHTML = `<img src="${d}">`; }
+}).catch(() => {});
+
+function uP(e) {
+  if (isView) return;
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = v => {
+    localStorage.setItem("ks_vip_pic", v.target.result);
+    document.getElementById("av").innerHTML = `<img src="${v.target.result}">`;
+    fetch(DB_URL + "/pic.json", { method: "PUT", body: JSON.stringify(v.target.result) });
+  };
+  r.readAsDataURL(f);
+}
+</script>
+</body>
+</html>

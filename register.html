@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1. Farm Record - Kunjalata Sahu</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;padding:6px;background:#e8f5e9}
+#bg{position:fixed;inset:0;z-index:-1;opacity:.14;pointer-events:none;background-size:cover;background-position:center;background-image:repeating-linear-gradient(0deg,#1b5e20 0 2px,transparent 2px 45px),repeating-linear-gradient(90deg,#2e7d32 0 2px,transparent 2px 80px)}
+.top{background:linear-gradient(135deg,#062115,#1b5e20);border:2px solid #ffd740;border-radius:10px;padding:8px;margin-bottom:6px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;color:#fff;font-size:12px}
+.fn{color:#ffe57f;font-weight:900;background:rgba(255,215,64,.18);padding:4px 8px;border-radius:6px;border:1px solid #ffd740}
+.pd{background:#ffab00;color:#062115;font-weight:900;padding:4px 10px;border-radius:14px}
+.vbadge{background:#ff5252;color:#fff;font-weight:900;padding:4px 9px;border-radius:10px;display:none}
+.top input{border:1px solid #ffd740;padding:3px;font-weight:bold;border-radius:4px;background:#fffde7;width:85px}
+.top input:disabled{background:#cfd8dc;color:#222}
+.b{border:none;padding:6px 8px;border-radius:5px;font-weight:bold;font-size:11px;color:#fff;cursor:pointer}
+.wr{width:100%;overflow-x:auto;max-height:80vh;background:rgba(255,255,255,.94);border:2px solid #1b5e20;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:12px;text-align:center}
+th{background:#1b5e20;color:#fff;border:1px solid #4caf50;padding:5px 3px;position:sticky;top:0;z-index:10;min-width:52px}
+th.ed{background:#e65100}
+th.st,td.st{position:sticky;left:0;z-index:15}
+tr.wk td{background:#00695c;color:#ffe57f;font-weight:bold;text-align:left;padding:4px 8px}
+td{border:1px solid #a5d6a7;padding:2px;height:29px}
+td.lk{background:#e8f5e9;font-weight:bold;color:#1b5e20}
+td.st{background:#c8e6c9;font-weight:bold;color:#062115}
+td.rs{color:#0d47a1;font-weight:bold}
+td.in{background:#fff9c4}
+td.sl{background:#e1f5fe}
+tr.locked td.in,tr.locked td.sl{background:#eceff1}
+tr.locked input{background:#cfd8dc;color:#37474f}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+td input{width:46px;border:1px solid #fbc02d;border-radius:3px;text-align:center;font-weight:bold;padding:3px;font-size:13px}
+.pBg{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:20px;z-index:999}
+.pop{background:#2b0909;color:#fff;border:2px solid #ff5252;border-radius:16px;padding:18px;max-width:290px;width:100%;text-align:center}
+.pop h3{margin:6px 0;font-size:17px;color:#ff8a80}
+.pop p{margin:0 0 14px;font-size:13px;color:#ffcdd2}
+.pb{background:#ff5252;color:#fff;border:none;padding:8px 22px;border-radius:18px;font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div class="top">
+  <button class="b" style="background:#ffab00;color:#062115" onclick="location.href='index.html'+(isV?'?view=1':'')">⬅ Home</button>
+  <span class="fn">KUNJALATA SAHU</span>
+  <span class="vbadge" id="vB">👁️ VIEW ONLY</span>
+  <span>Chicks:<input type="number" id="oc" onchange="sm()"></span>
+  <span>Start:<input type="date" id="sd" style="width:110px" onchange="sm()"></span>
+  <button class="b adm" id="lB" style="background:#37474f" onclick="tS()">Unlock</button>
+  <span class="pd" id="pD">DAY 1</span>
+  <input type="file" id="bIn" accept="image/*" style="display:none" onchange="lB(event)">
+  <button class="b adm" style="background:#0288d1" onclick="$('bIn').click()">Bg</button>
+  <button class="b adm" id="oB" style="background:#455a64" onclick="tO()">Past:Locked</button>
+  <button class="b" style="background:#2e7d32" onclick="csv()">Excel</button>
+  <button class="b adm" style="background:#c62828" onclick="clr()">Clear</button>
+</div>
+<div class="wr"><table><thead><tr><th class="st">Date</th><th>Age</th><th>Open</th><th class="ed">Mort</th><th>Cum<br>Mort</th><th>Mort%</th><th>Reqd</th><th>Feed/<br>Bird</th><th class="ed">Cons</th><th>Cum<br>Cons</th><th class="ed">Bags</th><th>Stock</th><th>Std<br>Wt</th><th class="ed">Act<br>Wt</th><th>Std<br>FCR</th><th>Act<br>FCR</th><th class="ed">Sale</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="pBg" id="pBg" onclick="$('pBg').style.display='none'"><div class="pop" onclick="event.stopPropagation()"><div style="font-size:30px">⚠️</div><h3>Incorrect Details!</h3><p id="pD2"></p><button class="pb" onclick="$('pBg').style.display='none'">OK, FIX IT</button></div></div>
+<script>
+const DB_URL="https://firebasedatabase.app";
+const isV=new URLSearchParams(location.search).get("view")==="1";
+const STD=[[15,61,.25],[18,82,.4],[22,104,.53],[25,126,.63],[30,150,.73],[33,175,.82],[37,200,.9],[40,230,.96],[44,262,1.01],[47,294,1.06],[52,327,1.11],[55,367,1.14],[59,407,1.17],[63,450,1.2],[70,504,1.21],[74,560,1.22],[78,616,1.24],[82,672,1.26],[86,730,1.27],[90,790,1.29],[95,850,1.31],[102,920,1.33],[110,995,1.35],[118,1075,1.37],[126,1160,1.39],[134,1245,1.41],[142,1335,1.43],[148,1425,1.45],[152,1520,1.47],[156,1615,1.48],[160,1710,1.5],[162,1805,1.51],[164,1900,1.52],[166,1990,1.53],[167,2035,1.54],[168,2080,1.55],[172,2168,1.56],[176,2256,1.58],[178,2344,1.6],[180,2432,1.61],[182,2520,1.63],[184,2600,1.64],[184,2700,1.66],[184,2790,1.67],[184,2880,1.68],[184,2970,1.69],[184,3060,1.7],[184,3150,1.71],[184,3240,1.72],[184,3320,1.74],[184,3400,1.76],[184,3475,1.78],[184,3550,1.8],[184,3620,1.82],[184,3690,1.84],[184,3755,1.86],[184,3820,1.88],[184,3880,1.9],[184,3940,1.92],[184,4000,1.95]];
+const $=id=>document.getElementById(id);
+let db=JSON.parse(localStorage.getItem("ks_p1"))||{lk:true,ol:true,oc:5504,sd:"2026-10-08",bg:"",r:Array.from({length:60},()=>({m:"",c:"",b:"",w:"",s:""}))};
+
+if(isV){$("vB").style.display="inline-block";document.querySelectorAll(".adm").forEach(b=>b.style.display="none");}
+
+function sv(){
+  localStorage.setItem("ks_p1",JSON.stringify(db));
+  if(!isV){const cp={...db,bg:""};fetch(DB_URL,{method:"PUT",body:JSON.stringify(cp)}).catch(()=>{});}
+}
+function pullCloud(){
+  fetch(DB_URL).then(r=>r.json()).then(d=>{
+    if(d&&d.r){const bg=db.bg;db={...d,bg:bg};localStorage.setItem("ks_p1",JSON.stringify(db));bld();}
+  }).catch(()=>{});
+}
+function al(d){$("pD2").textContent=d;$("pBg").style.display="flex"}
+function lB(e){if(isV)return;const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=v=>{db.bg=v.target.result;localStorage.setItem("ks_p1",JSON.stringify(db));$("bg").style.backgroundImage=`url('${db.bg}')`};r.readAsDataURL(f)}
+function tS(){if(!isV){db.lk=!db.lk;sv();aS()}}
+function tO(){if(!isV){db.ol=!db.ol;sv();lck()}}
+function aS(){$("oc").disabled=isV||db.lk;$("sd").disabled=isV||db.lk;$("lB").textContent=db.lk?"Unlock":"Lock"}
+function sm(){if(isV)return;const v=+$("oc").value;if(v<=0||!Number.isInteger(v)){al("Opening Chicks sahi dalein.");$("oc").value=db.oc;return}db.oc=v;db.sd=$("sd").value;sv();clc()}
+function fD(s,a){if(!s)return"-";const[y,m,d]=s.split("-").map(Number),t=new Date(y,m-1,d+a);return String(t.getDate()).padStart(2,"0")+"/"+String(t.getMonth()+1).padStart(2,"0")}
+function up(i,k,v,el){
+  if(isV)return;
+  if(v===""){db.r[i][k]="";sv();clc();lck();return}
+  const n=+v,op=+$("o_"+i).textContent||db.oc,oth=k==="m"?(+db.r[i].s||0):(+db.r[i].m||0);
+  if(isNaN(n)||n<0){al("Negative (-) value galat hai.");el.value=db.r[i][k];return}
+  if((k==="m"||k==="s")&&!Number.isInteger(n)){al("Birds point mein nahi ho sakte.");el.value=db.r[i][k];return}
+  if((k==="m"||k==="s")&&(n+oth)>op){al(`Day ${i+1} par sirf ${op} birds bache hain!`);el.value=db.r[i][k];return}
+  if(k==="c"&&op>0&&(n*1000/op)>450){al("Feed 450g/bird se zyada galat hai.");el.value=db.r[i][k];return}
+  if(k==="w"&&(n<20||n>6000)){al("Body Weight 20g se 6000g ke beech dalein.");el.value=db.r[i][k];return}
+  db.r[i][k]=n;sv();clc();lck();
+}
+function lck(){
+  let last=-1;db.r.forEach((x,i)=>{if(x.m!==""||x.c!==""||x.b!==""||x.w!==""||x.s!=="")last=i});
+  $("pD").textContent="DAY "+(last>=0?last+1:1);$("oB").textContent=db.ol?"Past:Locked":"Past:Open";
+  for(let i=0;i<60;i++){const tr=$("tr_"+i),dis=isV||(db.ol&&i<last);tr.className=dis?"locked":"";tr.querySelectorAll("input").forEach(p=>p.disabled=dis)}
+}
+function bld(){
+  $("oc").value=db.oc;$("sd").value=db.sd;if(db.bg)$("bg").style.backgroundImage=`url('${db.bg}')`;aS();
+  const tb=$("tb");tb.innerHTML="";
+  for(let i=0;i<60;i++){
+    if(i%7===0){const w=tb.insertRow();w.className="wk";const c=w.insertCell();c.colSpan=17;c.textContent="Week "+(Math.floor(i/7)+1)+" (Days "+(i+1)+"-"+Math.min(60,i+7)+")"}
+    const x=db.r[i],s=STD[i],tr=tb.insertRow();tr.id="tr_"+i;
+    const add=(c,id,t)=>{const d=tr.insertCell();if(c)d.className=c;if(id)d.id=id;if(t!==undefined)d.textContent=t};
+    const inp=(k,v,c)=>{const d=tr.insertCell();d.className=c;const p=document.createElement("input");p.type="number";p.value=v;p.onchange=()=>up(i,k,p.value,p);d.appendChild(p)};
+    add("st","d_"+i,"");add("lk","",i+1);add("rs","o_"+i,"");inp("m",x.m,"in");add("rs","cm_"+i,"");add("rs","pm_"+i,"");add("lk","",s[0]);add("rs","fb_"+i,"");inp("c",x.c,"in");add("rs","cc_"+i,"");inp("b",x.b,"in");add("rs","sk_"+i,"");add("lk","",s[1]);inp("w",x.w,"in");add("lk","",s[2].toFixed(2));add("rs","af_"+i,"");inp("s",x.s,"sl");
+  }
+  clc();lck();
+}
+function clc(){
+  let b=db.oc,cm=0,cc=0,sk=0;
+  for(let i=0;i<60;i++){
+    const x=db.r[i],hm=x.m!=="",hc=x.c!=="",hb=x.b!=="",hw=x.w!==""&&x.w>0,hs=x.s!=="";
+    const m=hm?+x.m:0,c=hc?+x.c:0,bg=hb?+x.b:0,sl=hs?+x.s:0;
+    $("d_"+i).textContent=fD(db.sd,i);$("o_"+i).textContent=(i===0||hm||hc||hb||hw||hs||cm>0)?b:"";
+    if(hm||cm>0){cm+=m;$("cm_"+i).textContent=hm?cm:"";$("pm_"+i).textContent=hm&&db.oc>0?((cm/db.oc)*100).toFixed(2):""}else{$("cm_"+i).textContent="";$("pm_"+i).textContent=""}
+    $("fb_"+i).textContent=(hc&&b>0)?Math.round((c*1000)/b):"";cc+=c;sk=sk+(bg*60)-c;
+    $("cc_"+i).textContent=hc?Math.round(cc):"";$("sk_"+i).textContent=(hc||hb)?Math.round(sk):"";
+    const rem=Math.max(0,b-m-sl);$("af_"+i).textContent=(hw&&rem>0&&cc>0)?(cc/((rem*x.w)/1000)).toFixed(2):"";b=rem;
+  }
+}
+function csv(){
+  let t="Date,Age,Open,Mort,CumMort,Mort%,Reqd,Feed/Bird,Cons,CumCons,Bags,Stock,StdWt,ActWt,StdFCR,ActFCR,Sale\n";
+  for(let i=0;i<60;i++){const x=db.r[i],s=STD[i];t+=[$("d_"+i).textContent,i+1,$("o_"+i).textContent,x.m,$("cm_"+i).textContent,$("pm_"+i).textContent,s[0],$("fb_"+i).textContent,x.c,$("cc_"+i).textContent,x.b,$("sk_"+i).textContent,s[1],x.w,s[2],$("af_"+i).textContent,x.s].join(",")+"\n"}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="Kunjalata_Sahu_Register.csv";a.click();
+}
+function clr(){if(!isV&&confirm("Clear all?")){db.r=Array.from({length:60},()=>({m:"",c:"",b:"",w:"",s:""}));sv();bld()}}
+bld();
+if(isV){pullCloud();setInterval(pullCloud,5000);}else{sv();}
+</script>
+</body>
+</html>
